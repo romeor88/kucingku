@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KucingKu.ai – Dokter AI untuk Kucingmu</title>
+<meta name="description" content="Cek kesehatan kucingmu pakai AI. Gratis, cepat, dan akurat dalam Bahasa Indonesia.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fdf6ee;
+    --warm-white: #fffbf5;
+    --terra: #c8622a;
+    --terra-light: #e8834e;
+    --terra-pale: #fce8da;
+    --sage: #5a7a5e;
+    --sage-light: #7aaa7e;
+    --sage-pale: #e8f2e9;
+    --amber: #e8a830;
+    --amber-pale: #fef3d8;
+    --navy: #1e2d3d;
+    --text: #2d1f14;
+    --muted: #8a7060;
+    --border: #e8d8c8;
+    --shadow: rgba(45,31,20,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--cream);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Subtle texture overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c8622a' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+  }
+
+  .container {
+    position: relative; z-index: 1;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 0 20px 100px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    padding: 48px 0 36px;
+    animation: fadeDown 0.7s ease both;
+  }
+
+  .logo-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .logo-icon {
+    width: 64px; height: 64px;
+    background: var(--terra);
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+    box-shadow: 0 8px 24px rgba(200,98,42,0.3);
+    animation: wiggle 3s ease-in-out infinite;
+  }
+
+  @keyframes wiggle {
+    0%,100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+  }
+
+  h1 {
+    font-family: 'Nunito', sans-serif;
+    font-size: clamp(2rem,6vw,3rem);
+    font-weight: 900;
+    color: var(--terra);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .tagline {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    padding: 6px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+
+  .tab {
+    flex: 1; padding: 12px 8px;
+    border: none; border-radius: 12px;
+    background: transparent;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.25s;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+
+  .tab .tab-icon { font-size: 1.3rem; }
+
+  .tab.active {
+    background: var(--terra);
+    color: white;
+    box-shadow: 0 4px 14px rgba(200,98,42,0.3);
+  }
+
+  .tab:hover:not(.active) { background: var(--terra-pale); color: var(--terra); }
+
+  /* ── PANELS ── */
+  .panel { display: none; animation: fadeUp 0.4s ease both; }
+  .panel.active { display: block; }
+
+  /* ── CARD ── */
+  .card {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 24px;
+    padding: 28px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 20px var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--terra), var(--amber));
+  }
+
+  .card-title {
+    font-size: 1rem; font-weight: 800;
+    color: var(--terra);
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* ── FORM ── */
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-size: 0.78rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); margin-bottom: 6px;
+  }
+
+  input[type=text], input[type=number], select, textarea {
+    width: 100%;
+    background: var(--cream);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem; font-weight: 600;
+    color: var(--text);
+    transition: all 0.2s;
+    outline: none;
+    -webkit-appearance: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--terra);
+    background: white;
+    box-shadow: 0 0 0 4px rgba(200,98,42,0.1);
+  }
+
+  textarea { resize: vertical; min-height: 100px; line-height: 1.5; }
+  select option { background: white; }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media(max-width:480px) {
+    .field-row { grid-template-columns: 1fr; }
+    .card { padding: 20px 18px; }
+    .tabs { flex-wrap: wrap; }
+  }
+
+  /* ── UPLOAD ZONE ── */
+  .upload-zone {
+    border: 3px dashed var(--border);
+    border-radius: 18px;
+    padding: 32px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s;
+    background: var(--cream);
+    position: relative;
+  }
+
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: var(--terra);
+    background: var(--terra-pale);
+  }
+
+  .upload-zone input[type=file] {
+    position: absolute; inset: 0;
+    opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+
+  .upload-icon { font-size: 2.5rem; margin-bottom: 10px; }
+  .upload-text { font-weight: 700; color: var(--terra); font-size: 1rem; }
+  .upload-sub { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+
+  .preview-img {
+    width: 100%; max-height: 220px;
+    object-fit: cover;
+    border-radius: 14px;
+    margin-top: 12px;
+    display: none;
+    border: 2px solid var(--border);
+  }
+
+  /* ── URGENCY SELECTOR ── */
+  .urgency-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+  .urgency-btn {
+    padding: 12px 8px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700; font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .urgency-btn .u-icon { font-size: 1.4rem; display: block; margin-bottom: 4px; }
+  .urgency-btn.selected { border-color: var(--terra); background: var(--terra-pale); color: var(--terra); }
+  .urgency-btn:hover:not(.selected) { border-color: var(--terra-light); }
+
+  /* ── CTA BUTTON ── */
+  .btn-cta {
+    width: 100%; padding: 18px;
+    background: var(--terra);
+    border: none; border-radius: 16px;
+    color: white;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.1rem; font-weight: 900;
+    cursor: pointer;
+    transition: all 0.25s;
+    margin-top: 20px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 6px 20px rgba(200,98,42,0.35);
+  }
+
+  .btn-cta:hover { background: var(--terra-light); transform: translateY(-2px); box-shadow: 0 10px 28px rgba(200,98,42,0.4); }
+  .btn-cta:active { transform: translateY(0); }
+  .btn-cta:disabled { opacity: 0.65; pointer-events: none; }
+
+  .btn-sage {
+    background: var(--sage);
+    box-shadow: 0 6px 20px rgba(90,122,94,0.3);
+  }
+  .btn-sage:hover { background: var(--sage-light); box-shadow: 0 10px 28px rgba(90,122,94,0.35); }
+
+  /* Loading dots */
+  .dots { display: inline-flex; gap: 4px; }
+  .dots span { width: 6px; height: 6px; background: white; border-radius: 50%; animation: bounce 1.2s infinite ease-in-out; }
+  .dots span:nth-child(2){animation-delay:0.2s} .dots span:nth-child(3){animation-delay:0.4s}
+  @keyframes bounce { 0%,80%,100%{transform:translateY(0);opacity:0.5} 40%{transform:translateY(-7px);opacity:1} }
+
+  /* ── RESULT CARD ── */
+  .result-card {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 24px;
+    padding: 28px;
+    display: none;
+    box-shadow: 0 8px 32px var(--shadow);
+  }
+
+  .result-card.visible { display: block; animation: fadeUp 0.5s ease both; }
+
+  .urgency-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 30px;
+    font-weight: 800; font-size: 0.9rem;
+    margin-bottom: 20px;
+  }
+
+  .urgency-badge.green { background: var(--sage-pale); color: var(--sage); }
+  .urgency-badge.yellow { background: var(--amber-pale); color: #b8840a; }
+  .urgency-badge.red { background: #fde8e8; color: #c02020; }
+
+  .result-section { margin-bottom: 20px; }
+  .result-section h4 {
+    font-size: 0.78rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .result-section p {
+    font-family: 'Lora', serif;
+    font-size: 1rem; line-height: 1.75;
+    color: var(--text);
+  }
+
+  .tip-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .tip-list li {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 0.95rem; line-height: 1.5;
+    padding: 10px 14px;
+    background: var(--cream); border-radius: 12px;
+    font-weight: 600;
+  }
+  .tip-list li::before { content: '✦'; color: var(--terra); font-size: 0.7rem; margin-top: 4px; flex-shrink: 0; }
+
+  /* Premium blur */
+  .premium-wrap { position: relative; margin-top: 20px; border-top: 2px dashed var(--border); padding-top: 20px; }
+  .premium-blurred { filter: blur(5px); user-select: none; pointer-events: none; opacity: 0.5; }
+  .premium-overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; padding: 20px; text-align: center;
+    background: radial-gradient(ellipse at center, rgba(253,246,238,0.8) 0%, rgba(253,246,238,0.3) 100%);
+  }
+  .premium-overlay h3 { font-size: 1.1rem; font-weight: 900; color: var(--terra); }
+  .premium-overlay p { font-size: 0.85rem; color: var(--muted); max-width: 260px; }
+  .btn-premium {
+    background: var(--terra);
+    color: white; border: none; border-radius: 12px;
+    padding: 13px 28px;
+    font-family: 'Nunito', sans-serif; font-size: 0.88rem; font-weight: 900;
+    cursor: pointer; transition: all 0.25s;
+    box-shadow: 0 4px 16px rgba(200,98,42,0.3);
+  }
+  .btn-premium:hover { transform: scale(1.04); background: var(--terra-light); }
+
+  /* Unlocked premium */
+  .premium-unlocked {
+    margin-top: 20px; border-top: 2px dashed var(--border); padding-top: 20px;
+    display: none;
+  }
+  .premium-unlocked.visible { display: block; animation: fadeUp 0.5s ease both; }
+  .unlock-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--sage-pale); border: 2px solid var(--sage-light);
+    border-radius: 20px; padding: 4px 14px;
+    font-size: 0.75rem; font-weight: 800; color: var(--sage);
+    margin-bottom: 16px;
+  }
+
+  /* ── TRACKER PANEL ── */
+  .cat-profile {
+    display: flex; align-items: center; gap: 16px;
+    padding: 16px; background: var(--terra-pale);
+    border-radius: 18px; margin-bottom: 20px;
+  }
+  .cat-avatar {
+    width: 56px; height: 56px;
+    background: var(--terra);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; flex-shrink: 0;
+  }
+  .cat-name { font-size: 1.1rem; font-weight: 900; color: var(--terra); }
+  .cat-sub { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+
+  .vaccine-list { display: flex; flex-direction: column; gap: 10px; }
+  .vaccine-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 16px; border: 2px solid var(--border);
+    border-radius: 16px; background: white;
+    transition: all 0.2s;
+  }
+  .vaccine-item:hover { border-color: var(--terra-light); }
+  .v-icon { font-size: 1.4rem; flex-shrink: 0; }
+  .v-name { font-weight: 800; font-size: 0.95rem; flex: 1; }
+  .v-date { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+  .v-status {
+    padding: 4px 10px; border-radius: 20px;
+    font-size: 0.72rem; font-weight: 800;
+  }
+  .v-status.done { background: var(--sage-pale); color: var(--sage); }
+  .v-status.soon { background: var(--amber-pale); color: #b8840a; }
+  .v-status.overdue { background: #fde8e8; color: #c02020; }
+  .v-status.upcoming { background: var(--cream); color: var(--muted); }
+
+  /* ── NUTRITION PANEL ── */
+  .food-result {
+    display: none; margin-top: 20px;
+  }
+  .food-result.visible { display: block; animation: fadeUp 0.4s ease both; }
+
+  .food-card {
+    border: 2px solid var(--border); border-radius: 18px;
+    padding: 18px; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 14px;
+    background: white; transition: all 0.2s;
+  }
+  .food-card:hover { border-color: var(--sage-light); box-shadow: 0 4px 12px var(--shadow); }
+  .food-rank {
+    width: 36px; height: 36px;
+    background: var(--sage); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; color: white; font-size: 0.9rem; flex-shrink: 0;
+  }
+  .food-info { flex: 1; }
+  .food-name { font-weight: 800; font-size: 0.95rem; }
+  .food-desc { font-size: 0.8rem; color: var(--muted); margin-top: 2px; font-weight: 600; }
+  .food-price { font-weight: 900; color: var(--sage); font-size: 0.88rem; }
+
+  /* ── PAYMENT MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(45,31,20,0.6); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; animation: fadeIn 0.3s ease; }
+  .modal {
+    background: white; border-radius: 28px;
+    padding: 36px 32px; max-width: 400px; width: 100%;
+    position: relative; animation: slideUp 0.35s ease;
+    border: 2px solid var(--border);
+  }
+  .modal-close {
+    position: absolute; top: 16px; right: 20px;
+    background: var(--cream); border: none; border-radius: 8px;
+    color: var(--muted); font-size: 1.1rem; cursor: pointer;
+    width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+  }
+  .modal h2 { font-size: 1.5rem; font-weight: 900; color: var(--terra); margin-bottom: 6px; }
+  .modal .subtitle { font-family:'Lora',serif; font-style:italic; color:var(--muted); font-size:0.95rem; margin-bottom:22px; }
+  .price-box {
+    background: var(--terra-pale); border: 2px solid var(--terra);
+    border-radius: 16px; padding: 18px; text-align: center; margin-bottom: 20px;
+  }
+  .price-box .amount { font-size: 2.2rem; font-weight: 900; color: var(--terra); }
+  .price-box .per { font-size: 0.82rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+  .feature-list { list-style: none; margin-bottom: 22px; display: flex; flex-direction: column; gap: 9px; }
+  .feature-list li { display: flex; align-items: center; gap: 10px; font-size: 0.92rem; font-weight: 700; }
+  .feature-list li span.check { color: var(--sage); font-size: 1rem; }
+  .btn-pay {
+    width: 100%; padding: 17px;
+    background: var(--terra); border: none; border-radius: 14px;
+    color: white; font-family:'Nunito',sans-serif; font-size:1rem; font-weight:900;
+    cursor: pointer; transition: all 0.25s;
+    box-shadow: 0 6px 20px rgba(200,98,42,0.35);
+  }
+  .btn-pay:hover { background: var(--terra-light); transform: translateY(-2px); }
+  .btn-pay:disabled { opacity: 0.6; pointer-events: none; }
+  .pay-note { text-align:center; font-size:0.75rem; color:var(--muted); margin-top:10px; font-weight:700; }
+
+  /* Pay status */
+  .pay-status { text-align:center; padding:20px 0; display:none; }
+  .pay-status.visible { display:block; }
+  .pay-status .s-icon { font-size:3rem; margin-bottom:14px; }
+  .pay-status h3 { font-size:1.3rem; font-weight:900; color:var(--terra); margin-bottom:8px; }
+  .pay-status p { color:var(--muted); font-size:0.88rem; font-weight:600; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align:center; padding:40px 0 20px;
+    font-size:0.72rem; color:var(--muted); font-weight:700;
+    opacity:0.6; letter-spacing:0.04em;
+  }
+
+  /* Toast */
+  .toast {
+    position:fixed; bottom:30px; left:50%;
+    transform:translateX(-50%) translateY(80px);
+    background:var(--terra); color:white;
+    padding:10px 24px; border-radius:30px;
+    font-weight:800; font-size:0.82rem;
+    transition:transform 0.3s ease; z-index:200;
+  }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+
+  /* Error */
+  .error-msg { color:#c02020; font-size:0.88rem; margin-top:10px; font-weight:700; display:none; }
+  .error-msg.visible { display:block; }
+
+  /* Animations */
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeUp   { from{opacity:0;transform:translateY(16px)}  to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeIn   { from{opacity:0} to{opacity:1} }
+  @keyframes slideUp  { from{transform:translateY(24px);opacity:0} to{transform:translateY(0);opacity:1} }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-wrap">
+      <div class="logo-icon">🐱</div>
+    </div>
+    <h1>KucingKu.ai</h1>
+    <p class="tagline">Dokter AI untuk kucingmu — gratis, cepat, Bahasa Indonesia</p>
+  </header>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('symptom')">
+      <span class="tab-icon">🩺</span>Cek Gejala
+    </button>
+    <button class="tab" onclick="switchTab('nutrition')">
+      <span class="tab-icon">🍚</span>Nutrisi
+    </button>
+    <button class="tab" onclick="switchTab('tracker')">
+      <span class="tab-icon">📅</span>Jadwal
+    </button>
+  </div>
+
+  <!-- ═══ PANEL 1: SYMPTOM CHECKER ═══ -->
+  <div class="panel active" id="panel-symptom">
+
+    <div class="card">
+      <div class="card-title">🐾 Data Kucingmu</div>
+      <div class="field-row">
+        <div class="field">
+          <label>Nama Kucing</label>
+          <input type="text" id="catName" placeholder="e.g. Mochi" />
+        </div>
+        <div class="field">
+          <label>Usia</label>
+          <select id="catAge">
+            <option value="">— Pilih usia —</option>
+            <option>Kitten (0–6 bulan)</option>
+            <option>Remaja (6–12 bulan)</option>
+            <option>Dewasa (1–7 tahun)</option>
+            <option>Senior (7+ tahun)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Ras</label>
+          <select id="catBreed">
+            <option value="">— Pilih ras —</option>
+            <option>Kampung / Domestik</option>
+            <option>Persia</option>
+            <option>Anggora</option>
+            <option>Maine Coon</option>
+            <option>Scottish Fold</option>
+            <option>British Shorthair</option>
+            <option>Ragdoll</option>
+            <option>Siam</option>
+            <option>Tidak tahu</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Jenis Kelamin</label>
+          <select id="catGender">
+            <option value="">— Pilih —</option>
+            <option>Jantan</option>
+            <option>Betina</option>
+            <option>Jantan (sudah steril)</option>
+            <option>Betina (sudah steril)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🤒 Gejala yang Terlihat</div>
+
+      <div class="field">
+        <label>Ceritakan gejalanya</label>
+        <textarea id="symptoms" placeholder="Contoh: Kucingku tidak mau makan sejak kemarin, sering muntah, dan terlihat lemas. Bulu di sekitar perut juga rontok..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Sudah berapa lama?</label>
+        <select id="duration">
+          <option value="">— Pilih —</option>
+          <option>Baru saja (hari ini)</option>
+          <option>1–2 hari</option>
+          <option>3–7 hari</option>
+          <option>Lebih dari seminggu</option>
+          <option>Sudah lama (kronis)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Foto kucing (opsional)</label>
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" id="photoInput" accept="image/*" onchange="handlePhoto(event)" />
+          <div class="upload-icon">📸</div>
+          <div class="upload-text">Upload foto kucingmu</div>
+          <div class="upload-sub">JPG, PNG • Membantu diagnosis lebih akurat</div>
+          <img class="preview-img" id="previewImg" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Tingkat kekhawatiran kamu</label>
+        <div class="urgency-grid">
+          <button class="urgency-btn" onclick="selectUrgency(this,'biasa')">
+            <span class="u-icon">😊</span>Biasa saja
+          </button>
+          <button class="urgency-btn" onclick="selectUrgency(this,'khawatir')">
+            <span class="u-icon">😟</span>Agak khawatir
+          </button>
+          <button class="urgency-btn" onclick="selectUrgency(this,'darurat')">
+            <span class="u-icon">😰</span>Darurat!
+          </button>
+        </div>
+      </div>
+
+      <p class="error-msg" id="symptomError">⚠ Mohon isi nama kucing dan ceritakan gejalanya.</p>
+
+      <button class="btn-cta" id="symptomBtn" onclick="checkSymptoms()">
+        🩺 Cek Kesehatan Sekarang
+      </button>
+    </div>
+
+    <!-- RESULT -->
+    <div class="result-card" id="symptomResult">
+      <div id="urgencyBadge"></div>
+      <div class="result-section" id="diagnosisSection"></div>
+      <div class="result-section" id="tipsSection"></div>
+
+      <!-- PREMIUM LOCKED -->
+      <div class="premium-wrap" id="premWrap">
+        <div class="premium-blurred">
+          <div class="result-section">
+            <h4>💊 Obat & Penanganan</h4>
+            <p>Berdasarkan gejala ini, ada beberapa penanganan yang bisa dilakukan di rumah sebelum ke dokter hewan. Pertama, pastikan kucingmu tetap terhidrasi dengan menyediakan air segar. Obat yang aman diberikan di rumah antara lain...</p>
+          </div>
+          <div class="result-section">
+            <h4>🏥 Rekomendasi Klinik Terdekat</h4>
+            <p>Berdasarkan lokasimu, ada 3 klinik hewan terdekat yang bisa dikunjungi hari ini...</p>
+          </div>
+        </div>
+        <div class="premium-overlay">
+          <h3>🔒 Diagnosa Lengkap</h3>
+          <p>Obat yang aman, dosis, dan rekomendasi klinik hewan terdekat</p>
+          <button class="btn-premium" onclick="openPayment()">🐾 Buka – Rp 19.900/bulan</button>
+        </div>
+      </div>
+
+      <!-- PREMIUM UNLOCKED -->
+      <div class="premium-unlocked" id="premUnlocked">
+        <div class="unlock-tag">✦ Premium Active</div>
+        <div id="premiumContent"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══ PANEL 2: NUTRITION ═══ -->
+  <div class="panel" id="panel-nutrition">
+    <div class="card">
+      <div class="card-title">🍚 Kalkulator Nutrisi Kucing</div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Nama Kucing</label>
+          <input type="text" id="nutName" placeholder="e.g. Mochi" />
+        </div>
+        <div class="field">
+          <label>Berat Badan (kg)</label>
+          <input type="number" id="nutWeight" placeholder="e.g. 4" min="0.1" max="20" step="0.1" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Usia</label>
+          <select id="nutAge">
+            <option value="">— Pilih —</option>
+            <option>Kitten (0–6 bulan)</option>
+            <option>Remaja (6–12 bulan)</option>
+            <option>Dewasa (1–7 tahun)</option>
+            <option>Senior (7+ tahun)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Kondisi</label>
+          <select id="nutCondition">
+            <option value="">— Pilih —</option>
+            <option>Normal & sehat</option>
+            <option>Steril / tidak aktif</option>
+            <option>Sangat aktif</option>
+            <option>Hamil / menyusui</option>
+            <option>Kurang berat badan</option>
+            <option>Kelebihan berat badan</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="error-msg" id="nutError">⚠ Mohon lengkapi semua data.</p>
+      <button class="btn-cta btn-sage" onclick="calcNutrition()">🍽 Hitung Kebutuhan Nutrisi</button>
+    </div>
+
+    <div class="food-result" id="foodResult">
+      <div class="card">
+        <div class="card-title">📊 Kebutuhan Hariannya</div>
+        <div id="nutSummary"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">⭐ Rekomendasi Makanan</div>
+        <div id="foodRecommendations"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PANEL 3: TRACKER ═══ -->
+  <div class="panel" id="panel-tracker">
+    <div class="card">
+      <div class="card-title">🐱 Profil Kucing</div>
+      <div class="field-row">
+        <div class="field">
+          <label>Nama</label>
+          <input type="text" id="trackName" placeholder="Nama kucingmu" />
+        </div>
+        <div class="field">
+          <label>Tanggal Lahir</label>
+          <input type="date" id="trackDob" />
+        </div>
+      </div>
+      <button class="btn-cta" onclick="loadTracker()" style="margin-top:12px;">
+        📅 Lihat Jadwal Vaksin & Kesehatan
+      </button>
+    </div>
+
+    <div id="trackerResult" style="display:none; animation: fadeUp 0.4s ease both;">
+      <div class="cat-profile">
+        <div class="cat-avatar">🐱</div>
+        <div>
+          <div class="cat-name" id="trackerCatName">—</div>
+          <div class="cat-sub" id="trackerCatAge">—</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💉 Jadwal Vaksinasi</div>
+        <div class="vaccine-list" id="vaccineList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🐛 Jadwal Obat Cacing & Kutu</div>
+        <div class="vaccine-list" id="dewormList"></div>
+      </div>
+
+      <div class="card" style="background:var(--sage-pale); border-color:var(--sage-light)">
+        <div class="card-title" style="color:var(--sage)">💡 Tips Bulan Ini</div>
+        <div id="monthlyTip" style="font-family:'Lora',serif; font-size:1rem; line-height:1.7;"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>kucingku.ai · Konsultasi AI hanya untuk panduan · Selalu kunjungi dokter hewan untuk diagnosis resmi</footer>
+<div class="toast" id="toast">✓ Disalin!</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closePayment()">✕</button>
+
+    <div id="paymentForm">
+      <h2>🐾 KucingKu Premium</h2>
+      <p class="subtitle">Akses penuh untuk kesehatan kucingmu</p>
+      <div class="price-box">
+        <div class="amount">Rp 19.900</div>
+        <div class="per">per bulan · batalkan kapan saja</div>
+      </div>
+      <ul class="feature-list">
+        <li><span class="check">✓</span> Diagnosa lengkap + rekomendasi obat</li>
+        <li><span class="check">✓</span> Konsultasi AI unlimited setiap hari</li>
+        <li><span class="check">✓</span> Rekomendasi klinik hewan terdekat</li>
+        <li><span class="check">✓</span> Tracker vaksin & reminder otomatis</li>
+        <li><span class="check">✓</span> Panduan nutrisi personal per kucing</li>
+      </ul>
+      <button class="btn-pay" id="payBtn" onclick="initiatePayment()">
+        💳 Bayar via QRIS / GoPay / Dana
+      </button>
+      <p class="pay-note">Aman · Diproses Midtrans · Langganan bulanan</p>
+    </div>
+
+    <div class="pay-status" id="payStatus">
+      <div class="s-icon" id="statusIcon">⏳</div>
+      <h3 id="statusTitle">Menunggu Pembayaran...</h3>
+      <p id="statusMsg">Selesaikan pembayaran di halaman yang terbuka.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── TAB SWITCHING ──────────────────────────────────────────
+  function switchTab(name) {
+    document.querySelectorAll('.tab').forEach((t,i) => {
+      t.classList.toggle('active', ['symptom','nutrition','tracker'][i] === name);
+    });
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+  }
+
+  // ── PHOTO UPLOAD ──────────────────────────────────────────
+  function handlePhoto(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const img = document.getElementById('previewImg');
+    img.src = URL.createObjectURL(file);
+    img.style.display = 'block';
+  }
+
+  let selectedUrgency = '';
+  function selectUrgency(btn, val) {
+    document.querySelectorAll('.urgency-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedUrgency = val;
+  }
+
+  // ── SYMPTOM CHECKER ────────────────────────────────────────
+  async function checkSymptoms() {
+    const name     = document.getElementById('catName').value.trim();
+    const symptoms = document.getElementById('symptoms').value.trim();
+    const age      = document.getElementById('catAge').value;
+    const breed    = document.getElementById('catBreed').value;
+    const gender   = document.getElementById('catGender').value;
+    const duration = document.getElementById('duration').value;
+    const err      = document.getElementById('symptomError');
+
+    if (!name || !symptoms) { err.classList.add('visible'); return; }
+    err.classList.remove('visible');
+
+    const btn = document.getElementById('symptomBtn');
+    btn.disabled = true;
+    btn.innerHTML = 'Menganalisa <span class="dots"><span></span><span></span><span></span></span>';
+
+    try {
+      const resp = await fetch('/api/symptom-check', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ name, symptoms, age, breed, gender, duration, urgency: selectedUrgency })
+      });
+      const data = await resp.json();
+      renderSymptomResult(data, name);
+    } catch(e) {
+      renderSymptomResult(getFallbackResult(selectedUrgency), name);
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = '🩺 Cek Kesehatan Sekarang';
+    document.getElementById('symptomResult').classList.add('visible');
+    document.getElementById('symptomResult').scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  function renderSymptomResult(data, catName) {
+    // Urgency badge
+    const badgeMap = {
+      rendah: { cls:'green', text:'✅ Tidak Darurat — Pantau di rumah' },
+      sedang: { cls:'yellow', text:'⚠️ Perlu Perhatian — Kunjungi dokter hewan' },
+      tinggi: { cls:'red', text:'🚨 Segera ke Dokter Hewan!' }
+    };
+    const badge = badgeMap[data.urgencyLevel] || badgeMap['sedang'];
+    document.getElementById('urgencyBadge').innerHTML =
+      `<div class="urgency-badge ${badge.cls}">${badge.text}</div>`;
+
+    document.getElementById('diagnosisSection').innerHTML = `
+      <h4>🔍 Kemungkinan Penyebab</h4>
+      <p>${data.diagnosis}</p>
+    `;
+
+    const tips = (data.tips || []).map(t => `<li>${t}</li>`).join('');
+    document.getElementById('tipsSection').innerHTML = `
+      <h4>💡 Yang Bisa Kamu Lakukan Sekarang</h4>
+      <ul class="tip-list">${tips}</ul>
+    `;
+
+    document.getElementById('premWrap').style.display = 'block';
+    document.getElementById('premUnlocked').classList.remove('visible');
+  }
+
+  function getFallbackResult(urgency) {
+    return {
+      urgencyLevel: urgency === 'darurat' ? 'tinggi' : urgency === 'khawatir' ? 'sedang' : 'rendah',
+      diagnosis: 'Berdasarkan gejala yang kamu ceritakan, ada beberapa kemungkinan penyebab yang perlu diperhatikan. Kondisi ini cukup umum terjadi pada kucing dan bisa disebabkan oleh perubahan pola makan, stres, atau infeksi ringan.',
+      tips: [
+        'Pastikan kucingmu selalu punya akses ke air bersih yang segar',
+        'Amati apakah nafsu makan berubah atau ada gejala baru',
+        'Jaga lingkungan tetap tenang dan tidak penuh stres',
+        'Catat semua perubahan perilaku untuk dilaporkan ke dokter hewan'
+      ]
+    };
+  }
+
+  // ── NUTRITION CALCULATOR ───────────────────────────────────
+  async function calcNutrition() {
+    const name   = document.getElementById('nutName').value.trim();
+    const weight = parseFloat(document.getElementById('nutWeight').value);
+    const age    = document.getElementById('nutAge').value;
+    const cond   = document.getElementById('nutCondition').value;
+    const err    = document.getElementById('nutError');
+
+    if (!name || !weight || !age || !cond) { err.classList.add('visible'); return; }
+    err.classList.remove('visible');
+
+    const btn = document.querySelector('#panel-nutrition .btn-cta');
+    btn.disabled = true;
+    btn.innerHTML = 'Menghitung <span class="dots"><span></span><span></span><span></span></span>';
+
+    // Calculate RER (Resting Energy Requirement)
+    const rer = 70 * Math.pow(weight, 0.75);
+    const multipliers = {
+      'Normal & sehat': 1.4,
+      'Steril / tidak aktif': 1.2,
+      'Sangat aktif': 1.6,
+      'Hamil / menyusui': 2.0,
+      'Kurang berat badan': 1.8,
+      'Kelebihan berat badan': 1.0
+    };
+    const mult = multipliers[cond] || 1.4;
+    const calories = Math.round(rer * mult);
+    const dryFood  = Math.round(calories / 3.5); // avg kcal/g dry food
+    const wetFood  = Math.round(calories / 0.9); // avg kcal/g wet food
+
+    let recommendations;
+    try {
+      const resp = await fetch('/api/nutrition', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ name, weight, age, condition: cond, calories })
+      });
+      recommendations = await resp.json();
+    } catch(e) {
+      recommendations = getFallbackFoods(weight, age);
+    }
+
+    document.getElementById('nutSummary').innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:4px">
+        <div style="text-align:center;padding:14px;background:var(--terra-pale);border-radius:14px">
+          <div style="font-size:1.5rem;font-weight:900;color:var(--terra)">${calories}</div>
+          <div style="font-size:0.72rem;font-weight:700;color:var(--muted);margin-top:2px">kkal/hari</div>
+        </div>
+        <div style="text-align:center;padding:14px;background:var(--sage-pale);border-radius:14px">
+          <div style="font-size:1.5rem;font-weight:900;color:var(--sage)">${dryFood}g</div>
+          <div style="font-size:0.72rem;font-weight:700;color:var(--muted);margin-top:2px">dry food/hari</div>
+        </div>
+        <div style="text-align:center;padding:14px;background:var(--amber-pale);border-radius:14px">
+          <div style="font-size:1.5rem;font-weight:900;color:#b8840a">${wetFood}g</div>
+          <div style="font-size:0.72rem;font-weight:700;color:var(--muted);margin-top:2px">wet food/hari</div>
+        </div>
+      </div>
+      <p style="font-size:0.82rem;color:var(--muted);font-weight:600;margin-top:10px;font-family:'Lora',serif;font-style:italic">
+        Kebutuhan ${name} berdasarkan berat ${weight}kg dengan kondisi "${cond}"
+      </p>
+    `;
+
+    const foodHTML = (recommendations.foods || []).map((f, i) => `
+      <div class="food-card">
+        <div class="food-rank">#${i+1}</div>
+        <div class="food-info">
+          <div class="food-name">${f.name}</div>
+          <div class="food-desc">${f.desc}</div>
+        </div>
+        <div class="food-price">${f.price}</div>
+      </div>
+    `).join('');
+
+    document.getElementById('foodRecommendations').innerHTML = foodHTML;
+    document.getElementById('foodResult').classList.add('visible');
+    document.getElementById('foodResult').scrollIntoView({ behavior:'smooth', block:'start' });
+
+    btn.disabled = false;
+    btn.innerHTML = '🍽 Hitung Kebutuhan Nutrisi';
+  }
+
+  function getFallbackFoods(weight, age) {
+    const isKitten = age && age.includes('Kitten');
+    return {
+      foods: [
+        { name: isKitten ? 'Royal Canin Kitten' : 'Royal Canin Adult', desc: 'Formula premium untuk pertumbuhan optimal', price: 'Rp 85k/1.2kg' },
+        { name: isKitten ? 'Whiskas Kitten' : 'Whiskas Adult', desc: 'Pilihan harga terjangkau dengan nutrisi lengkap', price: 'Rp 32k/1.2kg' },
+        { name: 'ProPlan Cat', desc: 'Tinggi protein, cocok untuk kucing aktif', price: 'Rp 120k/1.5kg' },
+        { name: 'Bolt Cat Food', desc: 'Brand lokal Indonesia berkualitas baik', price: 'Rp 28k/1kg' },
+      ]
+    };
+  }
+
+  // ── VACCINE TRACKER ────────────────────────────────────────
+  function loadTracker() {
+    const name = document.getElementById('trackName').value.trim();
+    const dob  = document.getElementById('trackDob').value;
+    if (!name) { alert('Masukkan nama kucingmu dulu ya!'); return; }
+
+    const ageStr = dob ? calcAge(dob) : 'Usia tidak diketahui';
+    document.getElementById('trackerCatName').textContent = name;
+    document.getElementById('trackerCatAge').textContent  = ageStr;
+
+    const ageMonths = dob ? getAgeMonths(dob) : 12;
+
+    const vaccines = [
+      { icon:'💉', name:'FVRCP (3-in-1)', due: ageMonths < 4 ? 'Segera!' : ageMonths < 16 ? '1 tahun lagi' : '6 bulan lagi', status: ageMonths < 3 ? 'soon' : 'done' },
+      { icon:'🦠', name:'Rabies', due: ageMonths < 12 ? 'Belum waktunya' : '1 tahun lagi', status: ageMonths < 12 ? 'upcoming' : 'done' },
+      { icon:'💉', name:'FeLV (Leukemia)', due: ageMonths < 8 ? 'Belum waktunya' : '1 tahun lagi', status: ageMonths < 8 ? 'upcoming' : 'done' },
+      { icon:'🏥', name:'Check-up Tahunan', due: 'Setiap tahun', status: ageMonths > 12 ? 'soon' : 'upcoming' },
+    ];
+
+    const deworm = [
+      { icon:'🐛', name:'Obat Cacing', due: 'Setiap 3 bulan', status: 'soon' },
+      { icon:'🦟', name:'Anti Kutu & Tungau', due: 'Setiap bulan', status: 'overdue' },
+      { icon:'🧴', name:'Anti Jamur (Ringworm)', due: 'Sesuai kebutuhan', status: 'upcoming' },
+    ];
+
+    document.getElementById('vaccineList').innerHTML = vaccines.map(v => `
+      <div class="vaccine-item">
+        <span class="v-icon">${v.icon}</span>
+        <span class="v-name">${v.name}</span>
+        <span class="v-date">${v.due}</span>
+        <span class="v-status ${v.status}">${
+          v.status==='done'?'✓ Selesai':v.status==='soon'?'Segera':v.status==='overdue'?'Terlambat!':'Belum'
+        }</span>
+      </div>
+    `).join('');
+
+    document.getElementById('dewormList').innerHTML = deworm.map(d => `
+      <div class="vaccine-item">
+        <span class="v-icon">${d.icon}</span>
+        <span class="v-name">${d.name}</span>
+        <span class="v-date">${d.due}</span>
+        <span class="v-status ${d.status}">${
+          d.status==='done'?'✓ Selesai':d.status==='soon'?'Segera':d.status==='overdue'?'Terlambat!':'Belum'
+        }</span>
+      </div>
+    `).join('');
+
+    const tips = [
+      `Perhatikan berat badan ${name} — idealnya tidak turun atau naik lebih dari 10% dalam sebulan.`,
+      'Sikat gigi kucing 2–3x seminggu untuk mencegah penyakit gigi yang sangat umum.',
+      'Sediakan air minum yang cukup — kucing sering dehidrasi tanpa disadari pemiliknya.',
+    ];
+    document.getElementById('monthlyTip').innerHTML = tips.map(t => `<p style="margin-bottom:8px">🐾 ${t}</p>`).join('');
+
+    document.getElementById('trackerResult').style.display = 'block';
+    document.getElementById('trackerResult').scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  function calcAge(dob) {
+    const birth = new Date(dob), now = new Date();
+    const months = (now.getFullYear()-birth.getFullYear())*12+(now.getMonth()-birth.getMonth());
+    if (months < 12) return `${months} bulan`;
+    const years = Math.floor(months/12), rem = months%12;
+    return rem > 0 ? `${years} tahun ${rem} bulan` : `${years} tahun`;
+  }
+
+  function getAgeMonths(dob) {
+    const birth = new Date(dob), now = new Date();
+    return (now.getFullYear()-birth.getFullYear())*12+(now.getMonth()-birth.getMonth());
+  }
+
+  // ── PAYMENT ───────────────────────────────────────────────
+  function openPayment()  { document.getElementById('modalOverlay').classList.add('open'); }
+  function closePayment() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    document.getElementById('paymentForm').style.display = 'block';
+    document.getElementById('payStatus').classList.remove('visible');
+    document.getElementById('payBtn').disabled = false;
+    document.getElementById('payBtn').textContent = '💳 Bayar via QRIS / GoPay / Dana';
+  }
+
+  async function initiatePayment() {
+    const btn = document.getElementById('payBtn');
+    btn.disabled = true; btn.textContent = 'Memproses...';
+    try {
+      const resp = await fetch('/api/payment/create', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ name: document.getElementById('catName').value || 'User', amount: 19900, orderId: 'KK-' + Date.now() })
+      });
+      const data = await resp.json();
+      if (data.token) {
+        window.snap.pay(data.token, {
+          onSuccess: () => handlePaymentSuccess(),
+          onPending: (r) => {
+            showPayStatus('⏳','Menunggu Pembayaran','Selesaikan di aplikasi GoPay/Dana atau scan QRIS.');
+          },
+          onError: () => showPayStatus('❌','Pembayaran Gagal','Silakan coba lagi.'),
+          onClose: () => { btn.disabled=false; btn.textContent='💳 Bayar via QRIS / GoPay / Dana'; }
+        });
+      }
+    } catch(e) {
+      alert('Error memulai pembayaran. Coba lagi.'); btn.disabled=false; btn.textContent='💳 Bayar via QRIS / GoPay / Dana';
+    }
+  }
+
+  function showPayStatus(icon, title, msg) {
+    document.getElementById('paymentForm').style.display='none';
+    const ps = document.getElementById('payStatus');
+    ps.classList.add('visible');
+    document.getElementById('statusIcon').textContent=icon;
+    document.getElementById('statusTitle').textContent=title;
+    document.getElementById('statusMsg').textContent=msg;
+  }
+
+  async function handlePaymentSuccess() {
+    showPayStatus('✓','Pembayaran Berhasil! 🎉','Sedang membuka diagnosa lengkap...');
+    setTimeout(async () => {
+      closePayment();
+      await loadPremiumContent();
+    }, 1500);
+  }
+
+  async function loadPremiumContent() {
+    try {
+      const symptoms = document.getElementById('symptoms').value;
+      const catName  = document.getElementById('catName').value;
+      const resp = await fetch('/api/symptom-check', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ name: catName, symptoms, type: 'premium' })
+      });
+      const data = await resp.json();
+      document.getElementById('premiumContent').innerHTML = data.premiumHtml || getPremiumFallback();
+    } catch(e) {
+      document.getElementById('premiumContent').innerHTML = getPremiumFallback();
+    }
+    document.getElementById('premWrap').style.display = 'none';
+    document.getElementById('premUnlocked').classList.add('visible');
+  }
+
+  function getPremiumFallback() {
+    return `
+      <div class="result-section">
+        <h4>💊 Penanganan di Rumah</h4>
+        <ul class="tip-list">
+          <li>Berikan makanan yang mudah dicerna seperti nasi putih dengan ayam rebus tanpa bumbu</li>
+          <li>Pastikan kucingmu minum cukup air — tambahkan air hangat ke makanan kalau perlu</li>
+          <li>Isolasi dari kucing lain selama pemulihan untuk mencegah penularan</li>
+        </ul>
+      </div>
+      <div class="result-section">
+        <h4>🏥 Kapan Harus ke Dokter Hewan?</h4>
+        <p>Segera bawa ke dokter hewan jika: gejala tidak membaik dalam 24 jam, kucing berhenti makan lebih dari 2 hari, atau muncul gejala baru seperti demam tinggi, kesulitan bernapas, atau diare berdarah.</p>
+      </div>
+    `;
+  }
+</script>
+
+<script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="YOUR_MIDTRANS_CLIENT_KEY"></script>
+</body>
+</html>
